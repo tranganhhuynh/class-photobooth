@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class photobooth</title>
+<meta name="claude:search" content="A classroom photobooth web app that works on iPad, phone or laptop. Students pick a theme such as Christmas, Tết, under the sea, space, graduation or birthday, press start, and a countdown takes four photos that become a decorated photo strip with a caption they can save. Looks like a carnival photo booth with marquee lights.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;700;800&family=Mountains+of+Christmas:wght@700&family=Lobster&family=Fredoka:wght@600&family=Orbitron:wght@800&family=Fraunces:opsz,wght@9..144,800&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#b3122e,#4a0712);--booth:light-dark(#8c0d23,#2a040a);--gold:#ffcf3f;--btnink:#3a0610;--tf:Bungee;--ink:#fff;--card:light-dark(#fff7e6,#1c0e10);--cardink:light-dark(#2a1215,#fbe9e9);--hl:light-dark(#b3122e,#ffcf3f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--tile,none) var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;transition:background-color .4s}
+button,input,select{font:inherit}
+button{min-height:44px;border:0;border-radius:999px;padding:0 20px;font-weight:800;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{text-align:center;padding:18px 16px 6px}
+h1{font:400 clamp(32px,7vw,52px)/1.1 var(--tf),Bungee,sans-serif;margin:0;color:var(--gold);text-shadow:0 3px 0 #0005}
+.lights{display:flex;justify-content:center;gap:14px;margin-top:10px}
+.lights i{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);animation:blink 1.2s infinite}
+.lights i:nth-child(even){animation-delay:.6s}
+@keyframes blink{50%{opacity:.35}}
+.themes{display:flex;gap:8px;overflow-x:auto;padding:14px 16px 4px;max-width:1240px;margin:0 auto;scroll-snap-type:x mandatory}
+.themes button{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:8px;background:#0003;color:#fff;border:2px solid #fff5;padding:0 16px 0 8px}
+.themes button i{width:28px;height:28px;border-radius:50%;border:2px solid #fff}
+.themes button[aria-pressed=true]{background:var(--gold);color:var(--btnink);border-color:var(--gold)}
+</style>
+<header>
+  <h1>Class photobooth</h1>
+  <div class="lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</header>
+<nav class="themes" id="themes" aria-label="Theme"></nav>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:12px 16px 40px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start}}
+.booth{background:var(--booth);border:6px solid var(--gold);border-radius:24px;padding:14px;box-shadow:0 10px 30px #0006;transition:background-color .4s}
+.stage{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#000;display:grid;place-items:center}
+video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#count{position:absolute;inset:0;display:grid;place-items:center;font:400 min(30vw,160px)/1 Bungee,sans-serif;color:#fff;text-shadow:0 4px 20px #000a;pointer-events:none}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
+#flash.on{opacity:1;transition:none}
+#nocam{padding:24px;text-align:center;color:#fff;max-width:420px}
+#nocam b{display:block;font:400 24px/1.2 var(--tf),Bungee,sans-serif;color:var(--gold);margin-bottom:8px}
+.go{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.big{background:var(--gold);color:var(--btnink);font-size:20px;min-height:56px;padding:0 34px;box-shadow:0 5px 0 #0004}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #0004}
+.big:disabled{opacity:.5}
+.ghost{background:transparent;color:#fff;border:2px solid #fff8}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.slot{aspect-ratio:4/3;border-radius:10px;border:2px dashed #fff6;background:#0003 center/cover;color:#fff9;display:grid;place-items:center;font-weight:800;padding:0;min-height:0}
+.slot.full{border:2px solid var(--gold);color:transparent}
+.hint{text-align:center;font-size:14px;opacity:.85;margin:8px 0 0}
+</style>
+<main>
+<section class="booth" aria-label="Camera">
+  <div class="stage" id="stage">
+    <video id="video" playsinline muted autoplay hidden></video>
+    <div id="nocam">
+      <b>Ready when you are</b>
+      Press <strong>Start camera</strong>. If your device asks, allow the camera.
+    </div>
+    <div id="count" aria-live="assertive"></div>
+    <div id="flash"></div>
+  </div>
+  <div class="go">
+    <button class="big" id="start">Start camera</button>
+    <button class="ghost" id="reset" hidden>Start over</button>
+  </div>
+  <div class="slots" id="slots"></div>
+  <p class="hint">Tap any photo to retake just that one.</p>
+  <input type="file" id="file" accept="image/*" capture="user" hidden>
+</section>
+
+<style>
+.panel{background:var(--card);color:var(--cardink);border-radius:24px;padding:18px;display:grid;gap:16px}
+.panel h2{font:400 26px/1.1 var(--tf),Bungee,sans-serif;margin:0;color:var(--hl)}
+.row{display:grid;gap:6px}
+.row>span{font-weight:800;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:transparent;color:inherit;border:2px solid currentColor;opacity:.7;padding:0 14px}
+.chips button[aria-pressed=true]{opacity:1;background:var(--cardink);border-color:var(--cardink);color:var(--card)}
+.sw{width:44px;height:44px;padding:0;border-radius:50%;border:3px solid #0002;position:relative}
+.sw b{position:absolute;inset:12px;border-radius:50%}
+.sw[aria-pressed=true]{outline:3px solid var(--cardink);outline-offset:2px}
+input[type=text]{width:100%;min-height:44px;font-size:16px;border-radius:12px;border:2px solid #0002;padding:0 12px;background:light-dark(#fff,#2a1a1c);color:inherit}
+.out{display:grid;place-items:center;background:light-dark(#efe6d6,#120809);border-radius:16px;padding:14px;min-height:200px}
+#result{max-width:100%;max-height:70vh;border-radius:6px;box-shadow:0 6px 18px #0004}
+.out p{margin:0;opacity:.6;text-align:center}
+#save{width:100%}
+#saveMsg{font-size:14px;margin:0;text-align:center;opacity:.8}
+</style>
+<aside class="panel" aria-label="Your strip">
+  <h2>Your strip</h2>
+  <div class="row"><span>Layout</span><div class="chips" id="layouts"></div></div>
+  <div class="row"><span>Filter</span><div class="chips" id="filters"></div></div>
+  <div class="row"><span>Frame</span><div class="chips" id="frames"></div></div>
+  <label class="row"><span>Caption</span><input type="text" id="caption" maxlength="40" value="Class 5B" autocomplete="off"></label>
+  <div class="out" id="out"><p>Your photos will appear here.</p></div>
+  <button class="big" id="save" disabled>Save photo strip</button>
+  <p id="saveMsg"></p>
+</aside>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const video=$('video'), root=document.documentElement;
+
+// Each theme: page colours, title font, strip decoration, and frames [background, text, decoration]
+const THEMES={
+  classic:{label:'Classic booth',bg:['#b3122e','#4a0712'],booth:['#8c0d23','#2a040a'],accent:'#ffcf3f',btnink:'#3a0610',font:'Bungee',decor:'dots',
+    frames:[['#ffffff','#2a1215','#e8b923'],['#111111','#ffffff','#ffcf3f'],['#ffcf3f','#5a0613','#b3122e']]},
+  christmas:{label:'Christmas',bg:['#1f6b3a','#0c2a17'],booth:['#a3161f','#4a080c'],accent:'#f4d35e',btnink:'#3d0a0d',font:'Mountains of Christmas',decor:'snow',
+    frames:[['#a3161f','#ffffff','#ffffff'],['#1f6b3a','#ffffff','#ffffff'],['#ffffff','#a3161f','#8dbde3']]},
+  tet:{label:'Tết',bg:['#c8102e','#4d0612'],booth:['#8f0a1f','#2c0309'],accent:'#ffd23f',btnink:'#5a0610',font:'Lobster',decor:'blossom',
+    frames:[['#c8102e','#ffd23f','#ffd23f'],['#ffd23f','#8f0a1f','#e8456b'],['#fff4e0','#c8102e','#f28aa5']]},
+  sea:{label:'Under the sea',bg:['#0e6ba8','#062c45'],booth:['#0a4f7d','#031a2a'],accent:'#ffd166',btnink:'#06314a',font:'Fredoka',decor:'bubble',
+    frames:[['#0a4f7d','#ffffff','#9fe3ff'],['#7fd1ff','#06314a','#ffffff'],['#ffd166','#06314a','#ff8c61']]},
+  space:{label:'Space',bg:['#1b1446','#0a0720'],booth:['#120d33','#05030f'],accent:'#7df9ff',btnink:'#0a0720',font:'Orbitron',decor:'star',
+    frames:[['#120d33','#ffffff','#ffe66d'],['#000000','#7df9ff','#ffffff'],['#5b2a86','#ffffff','#7df9ff']]},
+  grad:{label:'Graduation',bg:['#13294b','#0a1528'],booth:['#0d1d36','#050c18'],accent:'#f2c14e',btnink:'#13294b',font:'Fraunces',decor:'confetti',
+    frames:[['#13294b','#f2c14e','#f2c14e'],['#ffffff','#13294b','#f2c14e'],['#f2c14e','#13294b','#13294b']]},
+  birthday:{label:'Birthday',bg:['#e0457b','#4f0f27'],booth:['#b8295d','#2e0816'],accent:'#fff35c',btnink:'#4f0f27',font:'Pacifico',decor:'confetti',
+    frames:[['#ffffff','#e0457b','#4cc9f0'],['#e0457b','#ffffff','#fff35c'],['#4cc9f0','#ffffff','#fff35c']]}
+};
+const LAYOUTS={strip:{label:'Strip of 4',n:4,cols:1},grid:{label:'2 × 2',n:4,cols:2},single:{label:'Single',n:1,cols:1}};
+const FILTERS={none:['Colour','none'],bw:['Black & white','grayscale(1) contrast(1.1)'],warm:['Warm','sepia(.35) saturate(1.3) brightness(1.05)'],retro:['Retro','sepia(.7) contrast(1.15) brightness(.95)'],pop:['Pop','saturate(1.8) contrast(1.15)']};
+
+let st={theme:'classic',layout:'strip',filter:'none',frame:0};
+try{Object.assign(st,JSON.parse(localStorage.getItem('pb')||'{}'))}catch(e){}
+if(!THEMES[st.theme])st.theme='classic';
+let shots=[], stream=null, busy=false, live=false, tried=false, pending=-1;
+const T=()=>THEMES[st.theme], n=()=>LAYOUTS[st.layout].n;
+function save(){try{localStorage.setItem('pb',JSON.stringify(st))}catch(e){}}
+
+// --- decorations, drawn with a seeded random so the strip doesn't jump around
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shape(x,kind,cx,cy,r,col,rot){
+  x.save();x.translate(cx,cy);x.rotate(rot);x.fillStyle=col;x.strokeStyle=col;x.lineCap='round';
+  if(kind=='dots'){x.beginPath();x.arc(0,0,r*.45,0,7);x.fill()}
+  else if(kind=='snow'){x.lineWidth=Math.max(2,r/7);for(let k=0;k<6;k++){x.rotate(Math.PI/3);x.beginPath();x.moveTo(0,0);x.lineTo(0,-r);x.moveTo(0,-r*.55);x.lineTo(-r*.25,-r*.78);x.moveTo(0,-r*.55);x.lineTo(r*.25,-r*.78);x.stroke()}}
+  else if(kind=='bubble'){x.lineWidth=Math.max(2,r/8);x.beginPath();x.arc(0,0,r*.7,0,7);x.stroke();x.beginPath();x.arc(-r*.25,-r*.25,r*.14,0,7);x.fill()}
+  else if(kind=='star'){x.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,q=k%2?r*.42:r;x.lineTo(Math.cos(a)*q,Math.sin(a)*q)}x.closePath();x.fill()}
+  else if(kind=='blossom'){for(let k=0;k<5;k++){const a=k*Math.PI*2/5;x.beginPath();x.arc(Math.cos(a)*r*.45,Math.sin(a)*r*.45,r*.38,0,7);x.fill()}x.fillStyle='#ffd23f';x.beginPath();x.arc(0,0,r*.2,0,7);x.fill()}
+  else if(kind=='confetti'){x.fillRect(-r*.5,-r*.2,r,r*.4)}
+  x.restore();
+}
+function decorate(x,w,h,kind,cols,seed,dens,skip,wrap){
+  const R=rng(seed),count=Math.round(w*h/dens),off=wrap?[-1,0,1]:[0];
+  for(let i=0;i<count;i++){
+    const cx=R()*w,cy=R()*h,r=12+R()*20,col=cols[i%cols.length],rot=R()*6.3;
+    if(skip&&cx>skip[0]&&cx<skip[2]&&cy>skip[1]&&cy<skip[3])continue;
+    for(const a of off)for(const b of off)shape(x,kind,cx+a*w,cy+b*h,r,col,rot);
+  }
+}
+
+// --- page theme
+function applyTheme(){
+  const t=T(),s=root.style;
+  s.setProperty('--bg',`light-dark(${t.bg[0]},${t.bg[1]})`);
+  s.setProperty('--booth',`light-dark(${t.booth[0]},${t.booth[1]})`);
+  s.setProperty('--gold',t.accent);s.setProperty('--btnink',t.btnink);s.setProperty('--tf',`'${t.font}'`);
+  const c=document.createElement('canvas');c.width=c.height=260;const x=c.getContext('2d');x.globalAlpha=.16;
+  decorate(x,260,260,t.decor,[t.accent,'#ffffff'],7,4200,null,true);
+  s.setProperty('--tile',`url(${c.toDataURL()})`);
+  $('themes').innerHTML=Object.entries(THEMES).map(([k,v])=>`<button data-v="${k}" aria-pressed="${k==st.theme}"><i style="background:${v.bg[0]};box-shadow:inset 0 0 0 6px ${v.accent}"></i>${v.label}</button>`).join('');
+  $('frames').innerHTML=t.frames.map(([b,i,d],k)=>`<button class="sw" data-v="${k}" style="background:${b}" aria-label="Frame ${k+1}" aria-pressed="${st.frame==k}"><b style="background:${d}"></b></button>`).join('');
+}
+$('themes').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.theme=b.dataset.v;st.frame=0;save();applyTheme();
+  document.fonts?.load(`40px '${T().font}'`).then(compose,compose);compose()};
+$('frames').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.frame=+b.dataset.v;save();for(const c of $('frames').children)c.setAttribute('aria-pressed',c===b);compose()};
+
+function chips(el,items,key){
+  el.innerHTML=items.map(([v,l])=>`<button data-v="${v}" aria-pressed="${st[key]==v}">${l}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;st[key]=b.dataset.v;save();for(const c of el.children)c.setAttribute('aria-pressed',c===b);if(key=='layout'){shots.length=Math.min(shots.length,n());drawSlots()}compose()};
+}
+chips($('layouts'),Object.entries(LAYOUTS).map(([k,v])=>[k,v.label]),'layout');
+chips($('filters'),Object.entries(FILTERS).map(([k,v])=>[k,v[0]]),'filter');
+$('caption').oninput=compose;
+
+function drawSlots(){
+  const s=$('slots');s.style.gridTemplateColumns=`repeat(${n()},minmax(0,1fr))`;
+  s.innerHTML=Array.from({length:n()},(_,i)=>`<button class="slot${shots[i]?' full':''}" data-i="${i}" aria-label="Photo ${i+1}${shots[i]?', tap to retake':''}">${i+1}</button>`).join('');
+  [...s.children].forEach((b,i)=>{if(shots[i])b.style.backgroundImage=`url(${shots[i].toDataURL('image/jpeg',.6)})`});
+  $('reset').hidden=!shots.some(Boolean);
+}
+$('slots').onclick=e=>{const b=e.target.closest('.slot');if(!b||busy)return;const i=+b.dataset.i;if(live)run([i]);else{pending=i;$('file').click()}};
+
+// crop any source to 4:3; mirror the live camera so it matches the preview
+function grab(src,w,h,mirror){
+  const c=document.createElement('canvas');c.width=1200;c.height=900;const x=c.getContext('2d');
+  const r=Math.max(1200/w,900/h),dw=w*r,dh=h*r;
+  if(mirror){x.translate(1200,0);x.scale(-1,1)}
+  x.drawImage(src,(1200-dw)/2,(900-dh)/2,dw,dh);return c;
+}
+
+async function startCam(){
+  tried=true;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}},audio:false});
+    video.srcObject=stream;video.hidden=false;$('nocam').hidden=true;await video.play();live=true;
+  }catch(e){
+    live=false;
+    $('nocam').innerHTML='<b>Tap a numbered box</b>Each box below opens your camera for one photo. Fill them all to make your strip.';
+    $('start').textContent='Take photo 1';
+  }
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function run(list){
+  busy=true;$('start').disabled=true;
+  for(const i of list){
+    for(let k=3;k>0;k--){$('count').textContent=k;await wait(800)}
+    $('count').textContent='';
+    shots[i]=grab(video,video.videoWidth,video.videoHeight,true);
+    $('flash').classList.add('on');await wait(60);$('flash').classList.remove('on');
+    drawSlots();compose();await wait(600);
+  }
+  busy=false;$('start').disabled=false;$('start').textContent='Take again';
+}
+$('start').onclick=async()=>{
+  if(busy)return;
+  if(!tried){await startCam();if(live)run([...Array(n()).keys()]);return}
+  if(live)return run([...Array(n()).keys()]);
+  pending=shots.findIndex((s,i)=>!s&&i<n());if(pending<0)pending=0;$('file').click();
+};
+$('file').onchange=()=>{
+  const f=$('file').files[0];if(!f||pending<0)return;
+  const img=new Image();img.onload=()=>{shots[pending]=grab(img,img.naturalWidth,img.naturalHeight,false);URL.revokeObjectURL(img.src);
+    const next=shots.findIndex((s,i)=>!s&&i<n());$('start').textContent=next<0||next>=n()?'Retake photo 1':`Take photo ${next+1}`;drawSlots();compose()};
+  img.src=URL.createObjectURL(f);$('file').value='';
+};
+$('reset').onclick=()=>{shots=[];drawSlots();compose();if(live)$('start').textContent='Take photos'};
+
+let out=null;
+function compose(){
+  const L=LAYOUTS[st.layout],have=shots.slice(0,L.n),got=have.filter(Boolean).length;
+  if(got<L.n){$('out').innerHTML=`<p>${got} of ${L.n} photos taken.</p>`;$('save').disabled=true;out=null;return}
+  const t=T(),[bg,fg,dc]=t.frames[st.frame]||t.frames[0];
+  const pw=600,ph=450,pad=48,gap=22,cap=150,cols=L.cols,rows=L.n/cols;
+  const c=document.createElement('canvas');c.width=pad*2+cols*pw+(cols-1)*gap;c.height=pad*2+rows*ph+(rows-1)*gap+cap;
+  const x=c.getContext('2d');
+  x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);
+  const capTop=c.height-pad-cap;
+  decorate(x,c.width,c.height,t.decor,[dc,fg],42,4500,[c.width*.12,capTop+10,c.width*.88,c.height-pad+10]);
+  x.filter=FILTERS[st.filter][1];
+  have.forEach((s,i)=>{const cx=pad+(i%cols)*(pw+gap),cy=pad+Math.floor(i/cols)*(ph+gap);
+    x.drawImage(s,cx,cy,pw,ph)});
+  x.filter='none';
+  have.forEach((s,i)=>{const cx=pad+(i%cols)*(pw+gap),cy=pad+Math.floor(i/cols)*(ph+gap);
+    x.strokeStyle=fg;x.globalAlpha=.25;x.lineWidth=4;x.strokeRect(cx,cy,pw,ph);x.globalAlpha=1});
+  x.fillStyle=fg;x.textAlign='center';
+  const text=$('caption').value.trim()||'Photobooth';
+  x.font=`50px '${t.font}', Bungee, sans-serif`;x.fillText(text,c.width/2,capTop+78,c.width-pad*2);
+  x.font=`700 24px Nunito, sans-serif`;
+  x.fillText(new Date().toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}),c.width/2,capTop+120);
+  out=c;
+  const img=new Image();img.id='result';img.alt='Your finished photo strip';img.src=c.toDataURL('image/jpeg',.92);
+  $('out').replaceChildren(img);$('save').disabled=false;
+  $('saveMsg').textContent='Tip: you can also long-press (or right-click) the strip to save it.';
+}
+
+$('save').onclick=async()=>{
+  if(!out)return;
+  const name=`photobooth-${Date.now()}.jpg`;
+  const blob=await new Promise(r=>out.toBlob(r,'image/jpeg',.92));
+  if(window.claude?.use){
+    try{const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:name,data:blob});$('saveMsg').textContent='Saved!';return}}catch(e){}
+    $('saveMsg').textContent='Long-press the strip and choose “Save to Photos” (or right-click → Save image).';return;
+  }
+  try{
+    const f=new File([blob],name,{type:'image/jpeg'});
+    if(navigator.canShare?.({files:[f]})&&/iPad|iPhone|Android|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){await navigator.share({files:[f]});return}
+  }catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);$('saveMsg').textContent='Downloaded!';
+};
+
+applyTheme();drawSlots();compose();
+document.fonts?.ready.then(compose);
+}
+</script>
+</body>
+</html>
