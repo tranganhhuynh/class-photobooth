@@ -26,13 +26,21 @@ h1{font:400 clamp(32px,7vw,52px)/1.1 var(--tf),Bungee,sans-serif;margin:0;color:
 .lights i{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);animation:blink 1.2s infinite}
 .lights i:nth-child(even){animation-delay:.6s}
 @keyframes blink{50%{opacity:.35}}
+.lang{display:flex;justify-content:flex-end;gap:8px;max-width:1240px;margin:0 auto;padding:12px 16px 0}
+.lang button{display:flex;align-items:center;gap:8px;background:#0003;color:#fff;border:2px solid #fff5;padding:0 14px 0 8px;font-size:14px}
+.lang svg{width:33px;height:22px;border-radius:4px;box-shadow:0 0 0 1px #0003;flex:none}
+.lang button[aria-pressed=true]{background:#fff;color:#222;border-color:#fff}
 .themes{display:flex;gap:8px;overflow-x:auto;padding:14px 16px 4px;max-width:1240px;margin:0 auto;scroll-snap-type:x mandatory}
 .themes button{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:8px;background:#0003;color:#fff;border:2px solid #fff5;padding:0 16px 0 8px}
 .themes button i{width:28px;height:28px;border-radius:50%;border:2px solid #fff}
 .themes button[aria-pressed=true]{background:var(--gold);color:var(--btnink);border-color:var(--gold)}
 </style>
+<div class="lang" id="lang" role="group" aria-label="Language">
+  <button data-v="en" aria-pressed="true" aria-label="English"><svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="uk1"><path d="M0,0v30h60v-30z"/></clipPath><clipPath id="uk2"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><g clip-path="url(#uk1)"><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#uk2)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></g></svg>EN</button>
+  <button data-v="vi" aria-pressed="false" aria-label="Tiếng Việt"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#da251d"/><polygon fill="#ffff00" points="15,3.6 16.6,8.3 21.5,8.3 17.5,11.2 19,15.9 15,13 11,15.9 12.5,11.2 8.5,8.3 13.4,8.3"/></svg>VI</button>
+</div>
 <header>
-  <h1>Class photobooth</h1>
+  <h1 data-t="title">Class photobooth</h1>
   <div class="lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </header>
 <nav class="themes" id="themes" aria-label="Theme"></nav>
@@ -63,20 +71,17 @@ video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 <section class="booth" aria-label="Camera">
   <div class="stage" id="stage">
     <video id="video" playsinline muted autoplay hidden></video>
-    <div id="nocam">
-      <b>Ready when you are</b>
-      Press <strong>Start camera</strong>. If your device asks, allow the camera.
-    </div>
+    <div id="nocam"><b></b><span></span></div>
     <canvas id="ov" aria-hidden="true"></canvas>
     <div id="count" aria-live="assertive"></div>
     <div id="flash"></div>
   </div>
   <div class="go">
     <button class="big" id="start">Start camera</button>
-    <button class="ghost" id="reset" hidden>Start over</button>
+    <button class="ghost" id="reset" hidden data-t="reset">Start over</button>
   </div>
   <div class="slots" id="slots"></div>
-  <p class="hint">Tap any photo to retake just that one.</p>
+  <p class="hint" data-t="hint">Tap any photo to retake just that one.</p>
   <input type="file" id="file" accept="image/*" capture="user" hidden>
 </section>
 
@@ -99,14 +104,14 @@ input[type=text]{width:100%;min-height:44px;font-size:16px;border-radius:12px;bo
 #saveMsg{font-size:14px;margin:0;text-align:center;opacity:.8}
 </style>
 <aside class="panel" aria-label="Your strip">
-  <h2>Your strip</h2>
-  <div class="row"><span>Layout</span><div class="chips" id="layouts"></div></div>
-  <div class="row"><span>Filter</span><div class="chips" id="filters"></div></div>
-  <div class="row"><span>Stickers</span><div class="chips" id="stickers"></div></div>
-  <div class="row"><span>Frame</span><div class="chips" id="frames"></div></div>
-  <label class="row"><span>Caption</span><input type="text" id="caption" maxlength="40" value="Ms Anh’s Superstars" autocomplete="off"></label>
+  <h2 data-t="yourStrip">Your strip</h2>
+  <div class="row"><span data-t="layout">Layout</span><div class="chips" id="layouts"></div></div>
+  <div class="row"><span data-t="filter">Filter</span><div class="chips" id="filters"></div></div>
+  <div class="row"><span data-t="stickers">Stickers</span><div class="chips" id="stickers"></div></div>
+  <div class="row"><span data-t="frame">Frame</span><div class="chips" id="frames"></div></div>
+  <label class="row"><span data-t="caption">Caption</span><input type="text" id="caption" maxlength="40" value="Ms Anh’s Superstars" autocomplete="off"></label>
   <div class="out" id="out"><p>Your photos will appear here.</p></div>
-  <button class="big" id="save" disabled>Save photo strip</button>
+  <button class="big" id="save" disabled data-t="save">Save photo strip</button>
   <p id="saveMsg"></p>
 </aside>
 </main>
@@ -147,9 +152,33 @@ for(const k in EXTRA)Object.assign(THEMES[k],EXTRA[k]);
 const LAYOUTS={strip:{label:'Strip of 4',n:4,cols:1},grid:{label:'2 × 2',n:4,cols:2},single:{label:'Single',n:1,cols:1}};
 const FILTERS={none:['Colour','none'],bw:['Black & white','grayscale(1) contrast(1.1)'],warm:['Warm','sepia(.35) saturate(1.3) brightness(1.05)'],retro:['Retro','sepia(.7) contrast(1.15) brightness(.95)'],pop:['Pop','saturate(1.8) contrast(1.15)']};
 
-let st={theme:'classic',layout:'strip',filter:'none',frame:0,stickers:'on'};
+const I18N={
+  en:{title:'Class photobooth',ready:'Ready when you are',readyTxt:'Press <strong>Start camera</strong>. If your device asks, allow the camera.',
+    tap:'Tap a numbered box',tapTxt:'Each box below opens your camera for one photo. Fill them all to make your strip.',
+    start:'Start camera',takePhotos:'Take photos',takeAgain:'Take again',takeN:'Take photo {n}',retake1:'Retake photo 1',reset:'Start over',
+    hint:'Tap any photo to retake just that one.',photo:'Photo {n}',retake:', tap to retake',yourStrip:'Your strip',layout:'Layout',filter:'Filter',stickers:'Stickers',frame:'Frame',caption:'Caption',
+    on:'On',off:'Off',strip:'Strip of 4',grid:'2 × 2',single:'Single',none:'Colour',bw:'Black & white',warm:'Warm',retro:'Retro',pop:'Pop',
+    count:'{a} of {b} photos taken.',save:'Save photo strip',tip:'Tip: you can also long-press (or right-click) the strip to save it.',
+    saved:'Saved!',downloaded:'Downloaded!',hold:'Long-press the strip and choose “Save to Photos” (or right-click → Save image).',alt:'Your finished photo strip',
+    defCap:'Ms Anh’s Superstars',locale:'en-GB',
+    themes:{classic:'Classic booth',christmas:'Christmas',tet:'Tết',sea:'Under the sea',space:'Space',grad:'Graduation',birthday:'Birthday'},
+    phrases:{classic:'Say cheese!',christmas:'Merry Christmas!',tet:'Happy Lunar New Year!',sea:'Under the sea',space:'To the moon!',grad:'Congratulations, graduates!',birthday:'Happy Birthday!'}},
+  vi:{title:'Photobooth lớp mình',ready:'Sẵn sàng chưa nào?',readyTxt:'Bấm <strong>Bật camera</strong>. Nếu máy hỏi, hãy cho phép dùng camera.',
+    tap:'Chạm vào một ô số',tapTxt:'Mỗi ô bên dưới sẽ mở camera để chụp một ảnh. Chụp đủ các ô để tạo dải ảnh.',
+    start:'Bật camera',takePhotos:'Chụp ảnh',takeAgain:'Chụp lại',takeN:'Chụp ảnh {n}',retake1:'Chụp lại ảnh 1',reset:'Làm lại từ đầu',
+    hint:'Chạm vào một ảnh để chụp lại riêng ảnh đó.',photo:'Ảnh {n}',retake:', chạm để chụp lại',yourStrip:'Dải ảnh của em',layout:'Bố cục',filter:'Bộ lọc',stickers:'Nhãn dán',frame:'Khung',caption:'Chú thích',
+    on:'Bật',off:'Tắt',strip:'Dải 4 ảnh',grid:'2 × 2',single:'Một ảnh',none:'Màu gốc',bw:'Đen trắng',warm:'Ấm áp',retro:'Hoài cổ',pop:'Rực rỡ',
+    count:'Đã chụp {a}/{b} ảnh.',save:'Lưu dải ảnh',tip:'Mẹo: em cũng có thể nhấn giữ (hoặc nhấp chuột phải) vào dải ảnh để lưu.',
+    saved:'Đã lưu!',downloaded:'Đã tải xuống!',hold:'Nhấn giữ dải ảnh rồi chọn “Lưu vào Ảnh” (hoặc nhấp chuột phải → Lưu hình ảnh).',alt:'Dải ảnh hoàn chỉnh của em',
+    defCap:'Siêu sao lớp cô Anh',locale:'vi-VN',
+    themes:{classic:'Cổ điển',christmas:'Giáng sinh',tet:'Tết',sea:'Đáy biển',space:'Vũ trụ',grad:'Tốt nghiệp',birthday:'Sinh nhật'},
+    phrases:{classic:'Cười lên nào!',christmas:'Giáng sinh an lành!',tet:'Chúc Mừng Năm Mới!',sea:'Dưới đáy đại dương',space:'Bay tới mặt trăng!',grad:'Chúc mừng tốt nghiệp!',birthday:'Chúc mừng sinh nhật!'}}
+};
+let st={theme:'classic',layout:'strip',filter:'none',frame:0,stickers:'on',lang:'en'};
 try{Object.assign(st,JSON.parse(localStorage.getItem('pb')||'{}'))}catch(e){}
 if(!THEMES[st.theme])st.theme='classic';
+if(!I18N[st.lang])st.lang='en';
+const tr=(k,v={})=>I18N[st.lang][k].replace(/\{(\w)\}/g,(m,a)=>v[a]);
 let shots=[], stream=null, busy=false, live=false, tried=false, pending=-1;
 const T=()=>THEMES[st.theme], n=()=>LAYOUTS[st.layout].n;
 function save(){try{localStorage.setItem('pb',JSON.stringify(st))}catch(e){}}
@@ -274,38 +303,43 @@ function drawOverlay(){
 }
 new ResizeObserver(drawOverlay).observe($('stage'));
 
+const vfam=t=>t.vfont?t.vfont.match(/'(.+)'/)[1]:t.font;
+const headFont=()=>st.lang=='vi'?vfam(T()):T().font;
 // --- page theme
 function applyTheme(){
   const t=T(),s=root.style;
   s.setProperty('--bg',`light-dark(${t.bg[0]},${t.bg[1]})`);
   s.setProperty('--booth',`light-dark(${t.booth[0]},${t.booth[1]})`);
-  s.setProperty('--gold',t.accent);s.setProperty('--btnink',t.btnink);s.setProperty('--tf',`'${t.font}'`);
+  s.setProperty('--gold',t.accent);s.setProperty('--btnink',t.btnink);s.setProperty('--tf',`'${headFont()}'`);
   const c=document.createElement('canvas');c.width=c.height=320;const x=c.getContext('2d');x.globalAlpha=.14;
   decorate(x,320,320,t.decor,[t.accent,'#ffffff'],7,6000,null,true);
   x.globalAlpha=.2;const R=rng(3);
   for(let i=0;i<5;i++){const cx=R()*320,cy=R()*320,r=16+R()*8,k=t.stickers[i%t.stickers.length],rot=R()-.5;
     for(const a of[-1,0,1])for(const b of[-1,0,1])sticker(x,k,cx+a*320,cy+b*320,r,rot,VARIANTS[i%6],true)}
   s.setProperty('--tile',`url(${c.toDataURL()})`);
-  $('themes').innerHTML=Object.entries(THEMES).map(([k,v])=>`<button data-v="${k}" aria-pressed="${k==st.theme}"><i style="background:${v.bg[0]};box-shadow:inset 0 0 0 6px ${v.accent}"></i>${v.label}</button>`).join('');
+  $('themes').innerHTML=Object.entries(THEMES).map(([k,v])=>`<button data-v="${k}" aria-pressed="${k==st.theme}"><i style="background:${v.bg[0]};box-shadow:inset 0 0 0 6px ${v.accent}"></i>${I18N[st.lang].themes[k]}</button>`).join('');
   $('frames').innerHTML=t.frames.map(([b,i,d],k)=>`<button class="sw" data-v="${k}" style="background:${b}" aria-label="Frame ${k+1}" aria-pressed="${st.frame==k}"><b style="background:${d}"></b></button>`).join('');
 }
 $('themes').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.theme=b.dataset.v;st.frame=0;save();applyTheme();
-  document.fonts?.load(`40px '${T().font}'`).then(compose,compose);compose();drawOverlay()};
+  document.fonts?.load(`40px '${headFont()}'`,tr('title')).then(compose,compose);compose();drawOverlay()};
 $('frames').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.frame=+b.dataset.v;save();for(const c of $('frames').children)c.setAttribute('aria-pressed',c===b);compose()};
 
 function chips(el,items,key){
   el.innerHTML=items.map(([v,l])=>`<button data-v="${v}" aria-pressed="${st[key]==v}">${l}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('button');if(!b)return;st[key]=b.dataset.v;save();for(const c of el.children)c.setAttribute('aria-pressed',c===b);if(key=='layout'){shots.length=Math.min(shots.length,n());drawSlots()}compose()};
 }
-chips($('layouts'),Object.entries(LAYOUTS).map(([k,v])=>[k,v.label]),'layout');
-chips($('filters'),Object.entries(FILTERS).map(([k,v])=>[k,v[0]]),'filter');
-chips($('stickers'),[['on','On'],['off','Off']],'stickers');
+function allChips(){
+  chips($('layouts'),Object.keys(LAYOUTS).map(k=>[k,tr(k)]),'layout');
+  chips($('filters'),Object.keys(FILTERS).map(k=>[k,tr(k)]),'filter');
+  chips($('stickers'),[['on',tr('on')],['off',tr('off')]],'stickers');
+}
+allChips();
 $('stickers').addEventListener('click',drawOverlay);
 $('caption').oninput=compose;
 
 function drawSlots(){
   const s=$('slots');s.style.gridTemplateColumns=`repeat(${n()},minmax(0,1fr))`;
-  s.innerHTML=Array.from({length:n()},(_,i)=>`<button class="slot${shots[i]?' full':''}" data-i="${i}" aria-label="Photo ${i+1}${shots[i]?', tap to retake':''}">${i+1}</button>`).join('');
+  s.innerHTML=Array.from({length:n()},(_,i)=>`<button class="slot${shots[i]?' full':''}" data-i="${i}" aria-label="${tr('photo',{n:i+1})}${shots[i]?tr('retake'):''}">${i+1}</button>`).join('');
   [...s.children].forEach((b,i)=>{if(shots[i])b.style.backgroundImage=`url(${shots[i].toDataURL('image/jpeg',.6)})`});
   $('reset').hidden=!shots.some(Boolean);
 }
@@ -319,15 +353,17 @@ function grab(src,w,h,mirror){
   x.drawImage(src,(1200-dw)/2,(900-dh)/2,dw,dh);return c;
 }
 
+let btn=['start',{}],msg='ready';
+function setBtn(k,v={}){btn=[k,v];$('start').textContent=tr(k,v)}
+function setMsg(k){msg=k;const b=$('nocam');b.firstChild.textContent=tr(k);b.lastChild.innerHTML=tr(k+'Txt')}
 async function startCam(){
   tried=true;
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}},audio:false});
-    video.srcObject=stream;video.hidden=false;$('nocam').hidden=true;await video.play();live=true;
+    video.srcObject=stream;video.hidden=false;$('nocam').hidden=true;await video.play();live=true;setBtn('takePhotos');
   }catch(e){
     live=false;
-    $('nocam').innerHTML='<b>Tap a numbered box</b>Each box below opens your camera for one photo. Fill them all to make your strip.';
-    $('start').textContent='Take photo 1';
+    setMsg('tap');setBtn('takeN',{n:1});
   }
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -340,7 +376,7 @@ async function run(list){
     $('flash').classList.add('on');await wait(60);$('flash').classList.remove('on');
     drawSlots();compose();await wait(600);
   }
-  busy=false;$('start').disabled=false;$('start').textContent='Take again';
+  busy=false;$('start').disabled=false;setBtn('takeAgain');
 }
 $('start').onclick=async()=>{
   if(busy)return;
@@ -351,15 +387,15 @@ $('start').onclick=async()=>{
 $('file').onchange=()=>{
   const f=$('file').files[0];if(!f||pending<0)return;
   const img=new Image();img.onload=()=>{shots[pending]=grab(img,img.naturalWidth,img.naturalHeight,false);URL.revokeObjectURL(img.src);
-    const next=shots.findIndex((s,i)=>!s&&i<n());$('start').textContent=next<0||next>=n()?'Retake photo 1':`Take photo ${next+1}`;drawSlots();compose()};
+    const next=shots.findIndex((s,i)=>!s&&i<n());next<0||next>=n()?setBtn('retake1'):setBtn('takeN',{n:next+1});drawSlots();compose()};
   img.src=URL.createObjectURL(f);$('file').value='';
 };
-$('reset').onclick=()=>{shots=[];drawSlots();compose();if(live)$('start').textContent='Take photos'};
+$('reset').onclick=()=>{shots=[];drawSlots();compose();if(live)setBtn('takePhotos')};
 
 let out=null,fontWait=false;
 function compose(){
   const L=LAYOUTS[st.layout],have=shots.slice(0,L.n),got=have.filter(Boolean).length;
-  if(got<L.n){$('out').innerHTML=`<p>${got} of ${L.n} photos taken.</p>`;$('save').disabled=true;out=null;return}
+  if(got<L.n){$('out').innerHTML=`<p>${tr('count',{a:got,b:L.n})}</p>`;$('save').disabled=true;out=null;return}
   const t=T(),[bg,fg,dc]=t.frames[st.frame]||t.frames[0];
   const pw=600,ph=450,pad=60,gap=26,cap=200,cols=L.cols,rows=L.n/cols,on=st.stickers!='off';
   const c=document.createElement('canvas');c.width=pad*2+cols*pw+(cols-1)*gap;c.height=pad*2+rows*ph+(rows-1)*gap+cap;
@@ -388,16 +424,16 @@ function compose(){
   x.fillStyle=fg;x.textAlign='center';
   const text=$('caption').value.trim()||'Photobooth',tw=W-pad*2-(on?200:0);
   // Vietnamese letters: use a font that has them, and make sure they're loaded before drawing
-  const date=new Date().toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}),line=on?`${t.phrase}  ·  ${date}`:date;
+  const date=new Date().toLocaleDateString(tr('locale'),{day:'numeric',month:'long',year:'numeric'}),line=on?`${I18N[st.lang].phrases[st.theme]}  ·  ${date}`:date;
   const cf=/[^\x00-\x7F\u2019]/.test(text)&&t.vfont?t.vfont:`54px '${t.font}'`,lf='800 25px Nunito';
   const missing=[[cf,text],[lf,line]].filter(([f,s])=>document.fonts&&!document.fonts.check(f,s));
   if(missing.length&&!fontWait){fontWait=true;Promise.all(missing.map(([f,s])=>document.fonts.load(f,s))).finally(()=>{fontWait=false;compose()})}
   x.font=`${cf}, Bungee, sans-serif`;x.fillText(text,W/2,capTop+112,tw);
   x.font=`${lf}, sans-serif`;x.fillText(line,W/2,capTop+162,W-pad*2);
   out=c;
-  const img=new Image();img.id='result';img.alt='Your finished photo strip';img.src=c.toDataURL('image/jpeg',.92);
+  const img=new Image();img.id='result';img.alt=tr('alt');img.src=c.toDataURL('image/jpeg',.92);
   $('out').replaceChildren(img);$('save').disabled=false;
-  $('saveMsg').textContent='Tip: you can also long-press (or right-click) the strip to save it.';
+  $('saveMsg').textContent=tr('tip');
 }
 
 $('save').onclick=async()=>{
@@ -405,18 +441,28 @@ $('save').onclick=async()=>{
   const name=`photobooth-${Date.now()}.jpg`;
   const blob=await new Promise(r=>out.toBlob(r,'image/jpeg',.92));
   if(window.claude?.use){
-    try{const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:name,data:blob});$('saveMsg').textContent='Saved!';return}}catch(e){}
-    $('saveMsg').textContent='Long-press the strip and choose “Save to Photos” (or right-click → Save image).';return;
+    try{const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:name,data:blob});$('saveMsg').textContent=tr('saved');return}}catch(e){}
+    $('saveMsg').textContent=tr('hold');return;
   }
   try{
     const f=new File([blob],name,{type:'image/jpeg'});
     if(navigator.canShare?.({files:[f]})&&/iPad|iPhone|Android|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){await navigator.share({files:[f]});return}
   }catch(e){if(e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href),4000);$('saveMsg').textContent='Downloaded!';
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);$('saveMsg').textContent=tr('downloaded');
 };
 
-applyTheme();drawSlots();compose();
+function applyLang(){
+  root.lang=st.lang;document.title=tr('title');
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t));
+  for(const b of $('lang').children)b.setAttribute('aria-pressed',b.dataset.v==st.lang);
+  const c=$('caption'),other=Object.values(I18N).map(l=>l.defCap);
+  if(!c.value.trim()||other.includes(c.value))c.value=tr('defCap');
+  setMsg(msg);setBtn(...btn);allChips();applyTheme();drawSlots();
+  document.fonts?.load(`40px '${headFont()}'`,tr('title')).finally(compose);compose();
+}
+$('lang').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.v==st.lang)return;st.lang=b.dataset.v;save();applyLang()};
+applyLang();
 document.fonts?.ready.then(compose);
 }
 </script>
