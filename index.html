@@ -22,6 +22,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <body>
 <style>
 header{text-align:center;padding:18px 16px 6px}
+.wrap{position:relative}
+@media(min-width:900px) and (orientation:landscape){.topbar{position:absolute;left:0;right:0;top:0} header{padding:14px 200px 2px} h1{font-size:clamp(30px,3.4vw,46px)} .lights{margin-top:6px} .themes{padding-top:8px}}
 h1{font:400 clamp(32px,7vw,52px)/1.1 var(--tf),Bungee,sans-serif;margin:0;color:var(--gold);text-shadow:0 3px 0 #0005}
 .lights{display:flex;justify-content:center;gap:14px;margin-top:10px}
 .lights i{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);animation:blink 1.2s infinite}
@@ -37,6 +39,7 @@ h1{font:400 clamp(32px,7vw,52px)/1.1 var(--tf),Bungee,sans-serif;margin:0;color:
 .themes button i{width:28px;height:28px;border-radius:50%;border:2px solid #fff}
 .themes button[aria-pressed=true]{background:var(--gold);color:var(--btnink);border-color:var(--gold)}
 </style>
+<div class="wrap">
 <div class="topbar">
 <button id="projBtn" aria-pressed="false"><svg viewBox="0 0 24 16" aria-hidden="true" style="box-shadow:none;width:26px;height:18px"><rect x="1" y="1" width="22" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 5l6 3-6 3z" fill="currentColor"/></svg><span data-t="proj">Projector mode</span></button>
 <div class="lang" id="lang" role="group" aria-label="Language">
@@ -48,12 +51,13 @@ h1{font:400 clamp(32px,7vw,52px)/1.1 var(--tf),Bungee,sans-serif;margin:0;color:
   <h1 data-t="title">Class photobooth</h1>
   <div class="lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </header>
+</div>
 <nav class="themes" id="themes" aria-label="Theme"></nav>
 
 <style>
 main{max-width:1240px;margin:0 auto;padding:12px 16px 40px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){main{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start}}
-.booth{background:var(--booth);border:6px solid var(--gold);border-radius:24px;padding:14px;box-shadow:0 10px 30px #0006;transition:background-color .4s}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(340px,430px);align-items:start}}
+.booth{justify-self:center;width:100%;background:var(--booth);border:6px solid var(--gold);border-radius:24px;padding:14px;box-shadow:0 10px 30px #0006;transition:background-color .4s}
 .stage{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#000;display:grid;place-items:center}
 #video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 #count{position:absolute;inset:0;display:grid;place-items:center;font:400 min(30vw,160px)/1 Bungee,sans-serif;color:#fff;text-shadow:0 4px 20px #000a;pointer-events:none}
@@ -68,22 +72,21 @@ main{max-width:1240px;margin:0 auto;padding:12px 16px 40px;display:grid;gap:20px
 .big:disabled{opacity:.5}
 .ghost{background:transparent;color:#fff;border:2px solid #fff8}
 .slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
-.slot{aspect-ratio:4/3;border-radius:10px;border:2px dashed #fff6;background:#0003 center/cover;color:#fff9;display:grid;place-items:center;font-weight:800;padding:0;min-height:0}
+.slot{height:clamp(52px,9vh,84px);border-radius:10px;border:2px dashed #fff6;background:#0003 center/cover;color:#fff9;display:grid;place-items:center;font-weight:800;padding:0;min-height:0}
 .slot.full{border:2px solid var(--gold);color:transparent}
 .hint{text-align:center;font-size:14px;opacity:.85;margin:8px 0 0}
 </style>
 <style>
 body.proj .themes,body.proj .lights,body.proj .lang,body.proj .panel .row,body.proj .panel h2,body.proj #save,body.proj #saveMsg,body.proj #saveVid,body.proj #vidMsg{display:none}
 body.proj .topbar,body.proj main{max-width:none}
-body.proj header{padding:0 16px 4px}
+body.proj header{padding:10px 16px 4px}
+@media(min-width:900px) and (orientation:landscape){body.proj header{padding:10px 230px 2px}}
 body.proj h1{font-size:clamp(24px,3.4vw,44px)}
-body.proj .stage{width:min(100%,calc((100vh - 250px)*4/3));margin:0 auto}
-body.proj .slots{max-width:min(100%,calc((100vh - 250px)*4/3));margin-inline:auto}
-body.proj .panel{padding:12px}
+body.proj .panel{padding:12px;width:clamp(240px,32vw,600px)}
 body.proj .results{display:flex;gap:12px;justify-content:center}
 body.proj .results>*{flex:1 1 0}
-body.proj #result,body.proj #vidEl{max-height:calc(100vh - 150px)}
-@media(min-width:900px){body.proj main{grid-template-columns:minmax(0,1fr) auto}}
+body.proj #result,body.proj #vidEl{max-height:calc(100vh - 140px);max-height:calc(100dvh - 140px)}
+@media(min-width:900px){body.proj main{grid-template-columns:minmax(0,1fr) auto;padding-top:6px}}
 .vid{display:grid;gap:10px;justify-items:center;background:light-dark(#efe6d6,#120809);border-radius:16px;padding:14px}
 .vid h3{margin:0;font-size:15px}
 #vidEl{max-width:100%;max-height:70vh;border-radius:6px;box-shadow:0 6px 18px #0004;background:#0002}
@@ -104,7 +107,7 @@ body.proj #result,body.proj #vidEl{max-height:calc(100vh - 150px)}
     <button class="ghost" id="reset" hidden data-t="reset">Start over</button>
   </div>
   <div class="slots" id="slots"></div>
-  <p class="hint" data-t="hint">Tap any photo to retake just that one.</p>
+  <p class="hint" id="hint" data-t="hint">Tap any photo to retake just that one.</p>
   <input type="file" id="file" accept="image/*" capture="user" hidden>
 </section>
 
@@ -210,7 +213,7 @@ const I18N={
     on:'On',off:'Off',strip:'Strip of 4',grid:'2 × 2',single:'Single',none:'Colour',bw:'Black & white',warm:'Warm',retro:'Retro',pop:'Pop',
     count:'{a} of {b} photos taken.',save:'Save photo strip',tip:'Tip: you can also long-press (or right-click) the strip to save it.',
     saved:'Saved!',downloaded:'Downloaded!',hold:'Long-press the strip and choose “Save to Photos” (or right-click → Save image).',alt:'Your finished photo strip',
-    defCap:'Ms Anh’s Superstars',locale:'en-GB',proj:'Projector mode',exitProj:'Exit projector mode',yourVideo:'Your boomerang video',saveVideo:'Save video',making:'Making your video… {p}%',vidSaved:'Video saved!',noVid:'This browser can’t make videos. Try Safari or Chrome.',
+    defCap:'Ms Anh’s Superstars',locale:'en-GB',proj:'Projector mode',exitProj:'Exit projector mode',yourVideo:'Your boomerang video',saveVideo:'Save video',making:'Making your video… {p}%',vidSaved:'Video saved!',rotate:'Tip: turn the iPad sideways so photos fit better.',noVid:'This browser can’t make videos. Try Safari or Chrome.',
     themes:{classic:'Classic booth',christmas:'Christmas',tet:'Tết',sea:'Under the sea',space:'Space',grad:'Graduation',birthday:'Birthday'},
     phrases:{classic:'Say cheese!',christmas:'Merry Christmas!',tet:'Happy Lunar New Year!',sea:'Under the sea',space:'To the moon!',grad:'Congratulations, graduates!',birthday:'Happy Birthday!'}},
   vi:{title:'Photobooth lớp mình',ready:'Sẵn sàng chưa nào?',readyTxt:'Bấm <strong>Bật camera</strong>. Nếu máy hỏi, hãy cho phép dùng camera.',
@@ -220,7 +223,7 @@ const I18N={
     on:'Bật',off:'Tắt',strip:'Dải 4 ảnh',grid:'2 × 2',single:'Một ảnh',none:'Màu gốc',bw:'Đen trắng',warm:'Ấm áp',retro:'Hoài cổ',pop:'Rực rỡ',
     count:'Đã chụp {a}/{b} ảnh.',save:'Lưu dải ảnh',tip:'Mẹo: em cũng có thể nhấn giữ (hoặc nhấp chuột phải) vào dải ảnh để lưu.',
     saved:'Đã lưu!',downloaded:'Đã tải xuống!',hold:'Nhấn giữ dải ảnh rồi chọn “Lưu vào Ảnh” (hoặc nhấp chuột phải → Lưu hình ảnh).',alt:'Dải ảnh hoàn chỉnh của em',
-    defCap:'Siêu sao lớp cô Anh',locale:'vi-VN',proj:'Chế độ máy chiếu',exitProj:'Thoát chế độ máy chiếu',yourVideo:'Video boomerang của em',saveVideo:'Lưu video',making:'Đang tạo video… {p}%',vidSaved:'Đã lưu video!',noVid:'Trình duyệt này không tạo được video. Hãy dùng Safari hoặc Chrome.',
+    defCap:'Siêu sao lớp cô Anh',locale:'vi-VN',proj:'Chế độ máy chiếu',exitProj:'Thoát chế độ máy chiếu',yourVideo:'Video boomerang của em',saveVideo:'Lưu video',making:'Đang tạo video… {p}%',vidSaved:'Đã lưu video!',rotate:'Mẹo: xoay ngang iPad để ảnh vừa khung hơn.',noVid:'Trình duyệt này không tạo được video. Hãy dùng Safari hoặc Chrome.',
     themes:{classic:'Cổ điển',christmas:'Giáng sinh',tet:'Tết',sea:'Đáy biển',space:'Vũ trụ',grad:'Tốt nghiệp',birthday:'Sinh nhật'},
     phrases:{classic:'Cười lên nào!',christmas:'Giáng sinh an lành!',tet:'Chúc Mừng Năm Mới!',sea:'Dưới đáy đại dương',space:'Bay tới mặt trăng!',grad:'Chúc mừng tốt nghiệp!',birthday:'Chúc mừng sinh nhật!'}}
 };
@@ -370,7 +373,7 @@ function applyTheme(){
   $('themes').innerHTML=Object.entries(THEMES).map(([k,v])=>`<button data-v="${k}" aria-pressed="${k==st.theme}"><i style="background:${v.bg[0]};box-shadow:inset 0 0 0 6px ${v.accent}"></i>${I18N[st.lang].themes[k]}</button>`).join('');
   $('frames').innerHTML=t.frames.map(([b,i,d],k)=>`<button class="sw" data-v="${k}" style="background:${b}" aria-label="Frame ${k+1}" aria-pressed="${st.frame==k}"><b style="background:${d}"></b></button>`).join('');
 }
-$('themes').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.theme=b.dataset.v;st.frame=0;save();applyTheme();
+$('themes').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.theme=b.dataset.v;st.frame=0;save();applyTheme();refit();
   document.fonts?.load(`40px '${headFont()}'`,tr('title')).then(compose,compose);compose();drawOverlay()};
 $('frames').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.frame=+b.dataset.v;save();for(const c of $('frames').children)c.setAttribute('aria-pressed',c===b);compose()};
 
@@ -409,8 +412,8 @@ function setMsg(k){msg=k;const b=$('nocam');b.firstChild.textContent=tr(k);b.las
 async function startCam(){
   tried=true;
   try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}},audio:false});
-    video.srcObject=stream;video.hidden=false;$('nocam').hidden=true;await video.play();live=true;setBtn('takePhotos');
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:960},aspectRatio:{ideal:4/3}},audio:false});
+    video.srcObject=stream;video.hidden=false;$('nocam').hidden=true;await video.play();live=true;setBtn('takePhotos');fit();
   }catch(e){
     live=false;
     setMsg('tap');setBtn('takeN',{n:1});
@@ -545,12 +548,29 @@ $('saveVid').onclick=()=>{if(vidBlob)saveFile(vidBlob,`photobooth-${Date.now()}.
 
 // ---------- projector mode: big camera and results, no controls
 function setProj(on){document.body.classList.toggle('proj',on);$('projBtn').setAttribute('aria-pressed',on);$('projBtn').lastChild.textContent=tr(on?'exitProj':'proj');
-  setTimeout(drawOverlay,50)}
+  fit();setTimeout(drawOverlay,50)}
 $('projBtn').onclick=()=>{const on=!document.body.classList.contains('proj');setProj(on);
   try{if(on)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}};
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('proj'))setProj(false)});
 
 $('save').onclick=async()=>{if(!out)return;const blob=await new Promise(r=>out.toBlob(r,'image/jpeg',.92));saveFile(blob,`photobooth-${Date.now()}.jpg`,tr('saved'))};
+
+// ---------- size the camera so the whole booth fits on screen (iPad, phone, laptop, projector)
+function fit(){
+  const booth=document.querySelector('.booth'),stage=$('stage');
+  booth.style.maxWidth='';
+  const vh=window.visualViewport?.height||innerHeight;
+  const top=booth.getBoundingClientRect().top+scrollY;
+  const other=booth.offsetHeight-stage.offsetHeight;
+  const h=Math.max(220,vh-top-other-14);
+  const w=Math.min(booth.clientWidth-28,h*4/3);
+  booth.style.maxWidth=Math.round(w+40)+'px';
+  const portrait=innerHeight>innerWidth&&'ontouchend' in document&&innerWidth>=700;
+  $('hint').textContent=tr(live&&portrait?'rotate':'hint');
+}
+let fitT=0;const refit=()=>{cancelAnimationFrame(fitT);fitT=requestAnimationFrame(fit)};
+addEventListener('resize',refit);window.visualViewport?.addEventListener('resize',refit);addEventListener('orientationchange',()=>setTimeout(fit,300));
+new ResizeObserver(refit).observe(document.querySelector('header'));
 
 function applyLang(){
   root.lang=st.lang;document.title=tr('title');
@@ -562,8 +582,8 @@ function applyLang(){
   document.fonts?.load(`40px '${headFont()}'`,tr('title')).finally(compose);compose();
 }
 $('lang').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.v==st.lang)return;st.lang=b.dataset.v;save();applyLang()};
-applyLang();
-document.fonts?.ready.then(compose);
+applyLang();fit();
+document.fonts?.ready.then(()=>{compose();fit()});
 }
 </script>
 </body>
